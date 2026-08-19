@@ -1,0 +1,86 @@
+platform: reddit
+label: Reddit
+color_slot: 0
+scopes:
+  - identity
+  - submit
+  - read
+  - edit
+  - privatemessages
+  - modposts
+  - history
+
+text:
+  max_chars: 40000
+  hashtag_limit: 0
+  links_clickable: true
+  title_max_chars: 300
+  title_required: true
+
+media:
+  required: false
+  allows_text_only: true
+  max_count: 20
+  requires_public_url: false
+  image:
+    formats: [jpg, jpeg, png, gif]
+    max_bytes: 20971520
+    min_px: 100
+    aspect: [0.05, 20.0]
+  video:
+    formats: [mp4, mov]
+    max_bytes: 1073741824
+    duration_s: [1, 900]
+    aspect: [0.05, 20.0]
+    codecs: [h264]
+  carousel:
+    min: 2
+    max: 20
+    mixed_media: false
+
+publish:
+  flow: single_shot
+  variants: [self, link, image, video]
+  supports_edit: true
+  supports_delete: true
+  requires_target: true
+  target_kind: subreddit
+
+limits:
+  rate:
+    requests_per_window: 600
+    window_seconds: 600
+
+conversations:
+  comments: true
+  dm: true
+  mentions: true
+  can_delete_comments: true
+  can_like_comments: true
+  private_reply:
+    enabled: false
+
+cost:
+  model: free
+
+options:
+  subreddit:
+    required: true
+    message: Choose a subreddit
+  flair_id:
+    required: false
+  nsfw:
+    required: false
+    choices: [true, false]
+  spoiler:
+    required: false
+    choices: [true, false]
+  send_replies:
+    required: false
+    choices: [true, false]
+
+notes:
+  - Authenticated OAuth clients get 60 requests per minute averaged over a rolling ten minute window. Unauthenticated access drops to 10 per minute.
+  - A descriptive User-Agent naming the platform, app and contact is mandatory. Generic agents get blocked outright.
+  - Subreddits carry their own posting rules and many require a flair, so flair lists are synced per subreddit and validated before submit.
+  - Reddit is the ninth platform against eight validated chart colour slots, so it renders in the neutral Other slot. The assignment is fixed rather than derived from volume, so a filter that removes platforms never repaints the survivors.

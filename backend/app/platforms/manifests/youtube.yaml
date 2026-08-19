@@ -1,0 +1,79 @@
+platform: youtube
+label: YouTube
+color_slot: 8
+scopes:
+  - https://www.googleapis.com/auth/youtube.upload
+  - https://www.googleapis.com/auth/youtube.readonly
+  - https://www.googleapis.com/auth/youtube.force-ssl
+  - https://www.googleapis.com/auth/yt-analytics.readonly
+
+text:
+  max_chars: 5000
+  hashtag_limit: 15
+  links_clickable: true
+  title_max_chars: 100
+  title_required: true
+
+media:
+  required: true
+  allows_text_only: false
+  max_count: 1
+  requires_public_url: false
+  video:
+    formats: [mp4, mov, avi, mkv, webm]
+    max_bytes: 137438953472
+    duration_s: [1, 43200]
+    aspect: [0.1, 10.0]
+    codecs: [h264, hevc, vp9, av1]
+
+publish:
+  flow: resumable_upload
+  poll:
+    field: uploadStatus
+    terminal: [processed, failed, rejected]
+    interval_s: 15
+    timeout_s: 3600
+  variants: [video, short]
+  supports_native_schedule: true
+  supports_edit: true
+  supports_delete: true
+  requires_target: true
+  target_kind: channel
+
+limits:
+  rate:
+    requests_per_window: 10000
+    window_seconds: 86400
+
+conversations:
+  comments: true
+  dm: false
+  mentions: false
+  can_hide_comments: true
+  can_delete_comments: true
+  can_like_comments: true
+  private_reply:
+    enabled: false
+
+cost:
+  model: quota_units
+  quota_units_per_publish: 100
+  daily_quota_units: 10000
+
+options:
+  privacy_status:
+    required: true
+    choices: [public, unlisted, private]
+    message: Choose the video visibility
+  category_id:
+    required: false
+  made_for_kids:
+    required: true
+    choices: [true, false]
+    message: YouTube requires a made for kids declaration
+
+notes:
+  - The quota unit cost of videos.insert dropped from about 1600 to about 100 in December 2025, so the unit cost is configuration and not a constant.
+  - The default project ceiling is 10000 units per day and resets at midnight Pacific, which the quota guard tracks per Google Cloud project rather than per account.
+  - Since June 2026 videos.insert bills to its own daily bucket of about 100 calls instead of the shared 10000 unit pool, so uploads no longer compete with reads. The guard arrives at the same ceiling either way because 100 uploads at 100 units each exhausts 10000 units.
+  - Apps that have not passed Google verification have their uploads forced to private regardless of the requested privacy status.

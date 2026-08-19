@@ -1,0 +1,75 @@
+platform: x
+label: X
+color_slot: 7
+scopes:
+  - tweet.read
+  - tweet.write
+  - users.read
+  - offline.access
+  - dm.read
+  - dm.write
+
+text:
+  max_chars: 280
+  hashtag_limit: 0
+  mention_limit: 0
+  links_clickable: true
+  link_counts_as_chars: 23
+
+media:
+  required: false
+  allows_text_only: true
+  max_count: 4
+  requires_public_url: false
+  image:
+    formats: [jpg, jpeg, png, gif, webp]
+    max_bytes: 5242880
+    min_px: 4
+    aspect: [0.1, 10.0]
+  video:
+    formats: [mp4, mov]
+    max_bytes: 536870912
+    duration_s: [0.5, 140]
+    aspect: [0.33, 3.0]
+    codecs: [h264]
+  carousel:
+    min: 2
+    max: 4
+    mixed_media: false
+
+publish:
+  flow: media_upload_then_post
+  variants: [post]
+  supports_delete: true
+  requires_target: false
+
+limits:
+  rate:
+    requests_per_window: 200
+    window_seconds: 900
+
+conversations:
+  comments: true
+  dm: true
+  mentions: true
+  dm_window_hours: null
+  can_delete_comments: false
+  can_like_comments: true
+  private_reply:
+    enabled: false
+
+cost:
+  model: per_action
+  per_post_usd: 0.015
+  per_link_post_usd: 0.20
+  per_read_usd: 0.005
+
+options:
+  reply_settings:
+    required: false
+    choices: [everyone, mentionedUsers, following]
+
+notes:
+  - X moved to pay per use as the default in February 2026. A post costs about 0.015 USD, but a post containing a link costs about 0.20 USD, so a link makes the same post roughly thirteen times more expensive.
+  - Because publishing costs real money per action, the workspace budget guard runs before dispatch and a post that would exceed the monthly budget is deferred with a visible reason rather than attempted.
+  - A URL always counts as 23 characters regardless of its real length, which is why effective length is computed rather than using len().

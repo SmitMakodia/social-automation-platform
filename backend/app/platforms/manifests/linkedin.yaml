@@ -1,0 +1,78 @@
+platform: linkedin
+label: LinkedIn
+color_slot: 3
+scopes:
+  - openid
+  - profile
+  - email
+  - w_member_social
+  - r_organization_social
+  - w_organization_social
+  - rw_organization_admin
+
+text:
+  max_chars: 3000
+  hashtag_limit: 0
+  mention_limit: 0
+  links_clickable: true
+
+media:
+  required: false
+  allows_text_only: true
+  max_count: 20
+  requires_public_url: false
+  image:
+    formats: [jpg, jpeg, png, gif]
+    max_bytes: 10485760
+    min_px: 200
+    aspect: [0.1, 10.0]
+  video:
+    formats: [mp4, mov]
+    max_bytes: 5368709120
+    duration_s: [3, 1800]
+    aspect: [0.1, 10.0]
+    codecs: [h264, hevc]
+  carousel:
+    min: 2
+    max: 20
+    mixed_media: false
+
+publish:
+  flow: register_then_post
+  variants: [post]
+  supports_edit: true
+  supports_delete: true
+  requires_target: true
+  target_kind: author
+
+limits:
+  rate:
+    requests_per_window: 100
+    window_seconds: 86400
+
+conversations:
+  comments: true
+  dm: false
+  mentions: true
+  can_delete_comments: true
+  can_like_comments: true
+  private_reply:
+    enabled: false
+
+cost:
+  model: free
+
+options:
+  visibility:
+    required: true
+    choices: [PUBLIC, CONNECTIONS]
+    message: Choose who can see this post
+  author_type:
+    required: true
+    choices: [person, organization]
+    message: Post as a person or as an organization
+
+notes:
+  - Every request must carry a LinkedIn-Version header in YYYYMM form. Omitting it returns a flat 400, and versions sunset on a rolling schedule, so the value is configuration rather than a literal.
+  - Organization posting runs through the Community Management API, which is a separate approval with Development and Standard tiers and additionally requires the authenticated member to hold an admin role on the organization.
+  - LinkedIn messaging is not available for automation, so DM nodes are rejected for this platform.

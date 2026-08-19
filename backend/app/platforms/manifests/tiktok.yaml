@@ -1,0 +1,93 @@
+platform: tiktok
+label: TikTok
+color_slot: 2
+scopes:
+  - user.info.basic
+  - user.info.profile
+  - video.publish
+  - video.upload
+  - video.list
+
+text:
+  max_chars: 2200
+  hashtag_limit: 0
+  mention_limit: 0
+  links_clickable: false
+  title_max_chars: 150
+
+media:
+  required: true
+  allows_text_only: false
+  max_count: 35
+  requires_public_url: false
+  image:
+    formats: [jpg, jpeg, png, webp]
+    max_bytes: 20971520
+    min_px: 360
+    aspect: [0.1, 10.0]
+  video:
+    formats: [mp4, mov, webm]
+    max_bytes: 4294967296
+    duration_s: [3, 600]
+    aspect: [0.1, 10.0]
+    codecs: [h264, hevc]
+  carousel:
+    min: 2
+    max: 35
+    mixed_media: false
+
+publish:
+  flow: init_then_upload_then_poll
+  poll:
+    field: status
+    terminal: [PUBLISH_COMPLETE, FAILED]
+    interval_s: 10
+    timeout_s: 1800
+  variants: [direct_post, draft]
+  supports_delete: false
+  requires_target: false
+
+limits:
+  daily_publish:
+    dynamic: false
+    fallback: 15
+  rate:
+    requests_per_window: 600
+    window_seconds: 60
+
+conversations:
+  comments: true
+  dm: false
+  mentions: false
+  can_hide_comments: true
+  can_delete_comments: true
+  can_like_comments: true
+  private_reply:
+    enabled: false
+
+cost:
+  model: free
+
+options:
+  privacy_level:
+    required: true
+    choices: [PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR, SELF_ONLY]
+    message: TikTok requires an explicit privacy level from the creator info response
+  disable_comment:
+    required: false
+    choices: [true, false]
+  disable_duet:
+    required: false
+    choices: [true, false]
+  disable_stitch:
+    required: false
+    choices: [true, false]
+  brand_content_toggle:
+    required: false
+    choices: [true, false]
+
+notes:
+  - An unaudited client can only publish with SELF_ONLY visibility. The audit is separate from developer signup and must be passed before any public post is possible.
+  - The creator_info endpoint must be called before publishing and only the privacy levels it returns may be offered, so the composer reads the live response rather than showing all four choices.
+  - TikTok requires its own consent and disclosure copy to be rendered in the publishing UI, which the composer shows in the TikTok tab.
+  - Direct post requires the audit. Draft mode, which exports to the creator inbox for manual publishing, works without it and is the fallback the scheduler picks when the client is unaudited.

@@ -1,0 +1,88 @@
+platform: instagram
+label: Instagram
+color_slot: 5
+scopes:
+  - instagram_basic
+  - instagram_content_publish
+  - instagram_manage_comments
+  - instagram_manage_insights
+  - instagram_manage_messages
+  - pages_show_list
+  - pages_read_engagement
+
+text:
+  max_chars: 2200
+  hashtag_limit: 30
+  mention_limit: 20
+  links_clickable: false
+
+media:
+  required: true
+  allows_text_only: false
+  max_count: 10
+  requires_public_url: true
+  image:
+    formats: [jpg, jpeg, png]
+    max_bytes: 8388608
+    min_px: 320
+    aspect: [0.8, 1.91]
+  video:
+    formats: [mp4, mov]
+    max_bytes: 1073741824
+    duration_s: [3, 900]
+    aspect: [0.01, 10.0]
+    codecs: [h264, hevc]
+  carousel:
+    min: 2
+    max: 10
+    mixed_media: true
+
+publish:
+  flow: container_then_publish
+  poll:
+    field: status_code
+    terminal: [FINISHED, ERROR, EXPIRED]
+    interval_s: 5
+    timeout_s: 300
+  variants: [feed, reel, story]
+  supports_native_schedule: false
+  supports_edit: false
+  supports_delete: false
+  requires_target: false
+
+limits:
+  daily_publish:
+    dynamic: true
+    endpoint: content_publishing_limit
+    fallback: 25
+  rate:
+    messaging_per_second: 2
+
+conversations:
+  comments: true
+  dm: true
+  mentions: true
+  dm_window_hours: 24
+  can_hide_comments: true
+  can_delete_comments: true
+  can_like_comments: true
+  human_only_outside_window: true
+  private_reply:
+    enabled: true
+    once_per_comment: true
+    max_comment_age_days: 7
+
+cost:
+  model: free
+
+options:
+  share_to_feed:
+    required: false
+    choices: [true, false]
+  collaborators:
+    required: false
+
+notes:
+  - Meta pulls the media itself, so every attachment needs a public HTTPS URL. Google Drive links do not work and must be rehosted.
+  - The rolling 24 hour publish cap is quoted inconsistently across Meta's own documentation, so the live value is always read from content_publishing_limit before publishing rather than assumed.
+  - A private reply to a comment can be sent once per comment, ever, and only while the comment is under seven days old.

@@ -1,0 +1,72 @@
+platform: threads
+label: Threads
+color_slot: 6
+scopes:
+  - threads_basic
+  - threads_content_publish
+  - threads_manage_replies
+  - threads_manage_insights
+
+text:
+  max_chars: 500
+  hashtag_limit: 1
+  mention_limit: 20
+  links_clickable: true
+
+media:
+  required: false
+  allows_text_only: true
+  max_count: 20
+  requires_public_url: true
+  image:
+    formats: [jpg, jpeg, png]
+    max_bytes: 8388608
+    min_px: 320
+    aspect: [0.01, 10.0]
+  video:
+    formats: [mp4, mov]
+    max_bytes: 1073741824
+    duration_s: [1, 300]
+    aspect: [0.01, 10.0]
+    codecs: [h264, hevc]
+  carousel:
+    min: 2
+    max: 20
+    mixed_media: true
+
+publish:
+  flow: container_then_publish
+  poll:
+    field: status
+    terminal: [FINISHED, ERROR, EXPIRED]
+    interval_s: 5
+    timeout_s: 300
+  variants: [post]
+  supports_delete: true
+  requires_target: false
+
+limits:
+  daily_publish:
+    dynamic: true
+    endpoint: threads_publishing_limit
+    fallback: 250
+  rate:
+    requests_per_window: 250
+    window_seconds: 86400
+
+conversations:
+  comments: true
+  dm: false
+  mentions: true
+  can_hide_comments: true
+  can_delete_comments: true
+  private_reply:
+    enabled: false
+
+cost:
+  model: free
+
+notes:
+  - Publishing quota is 250 posts, 1000 replies and 100 deletions per rolling 24 hours, read live from threads_publishing_limit.
+  - Threads has no direct message API, so DM automation nodes are rejected for this platform at design time rather than at run time.
+  - Only the first hashtag is indexed, so additional hashtags are flagged as a validation error rather than silently dropped.

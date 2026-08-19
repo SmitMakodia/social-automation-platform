@@ -1,0 +1,83 @@
+platform: facebook
+label: Facebook Page
+color_slot: 1
+scopes:
+  - pages_show_list
+  - pages_manage_posts
+  - pages_read_engagement
+  - pages_manage_engagement
+  - read_insights
+  - business_management
+
+text:
+  max_chars: 63206
+  hashtag_limit: 0
+  mention_limit: 0
+  links_clickable: true
+
+media:
+  required: false
+  allows_text_only: true
+  max_count: 10
+  requires_public_url: false
+  image:
+    formats: [jpg, jpeg, png, gif, webp]
+    max_bytes: 10485760
+    min_px: 200
+    aspect: [0.1, 10.0]
+  video:
+    formats: [mp4, mov, avi]
+    max_bytes: 10737418240
+    duration_s: [1, 14400]
+    aspect: [0.1, 10.0]
+    codecs: [h264, hevc, vp9]
+  carousel:
+    min: 2
+    max: 10
+    mixed_media: false
+
+publish:
+  flow: single_shot
+  variants: [feed, reel, story]
+  supports_native_schedule: true
+  supports_edit: true
+  supports_delete: true
+  requires_target: true
+  target_kind: page
+
+limits:
+  daily_publish:
+    dynamic: false
+    fallback: 200
+  rate:
+    requests_per_window: 200
+    window_seconds: 3600
+
+conversations:
+  comments: true
+  dm: true
+  mentions: true
+  dm_window_hours: 24
+  can_hide_comments: true
+  can_delete_comments: true
+  can_like_comments: true
+  human_only_outside_window: true
+  private_reply:
+    enabled: true
+    once_per_comment: true
+    max_comment_age_days: 7
+
+cost:
+  model: free
+
+options:
+  link_preview:
+    required: false
+    choices: [auto, none]
+  published:
+    required: false
+    choices: [true, false]
+
+notes:
+  - Every page permission needs Advanced Access, which means full App Review plus Business Verification before the app can touch a Page it does not own.
+  - The HUMAN_AGENT tag extends the messaging window to seven days but must be human authored, so automated sends outside 24 hours are converted to human-assigned drafts.

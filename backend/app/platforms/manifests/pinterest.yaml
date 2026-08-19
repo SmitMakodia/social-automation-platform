@@ -1,0 +1,79 @@
+platform: pinterest
+label: Pinterest
+color_slot: 4
+scopes:
+  - boards:read
+  - boards:write
+  - pins:read
+  - pins:write
+  - user_accounts:read
+
+text:
+  max_chars: 800
+  hashtag_limit: 20
+  links_clickable: true
+  title_max_chars: 100
+  title_required: true
+
+media:
+  required: true
+  allows_text_only: false
+  max_count: 5
+  requires_public_url: true
+  image:
+    formats: [jpg, jpeg, png, webp]
+    max_bytes: 20971520
+    min_px: 200
+    aspect: [0.25, 4.0]
+  video:
+    formats: [mp4, mov, m4v]
+    max_bytes: 2147483648
+    duration_s: [4, 900]
+    aspect: [0.25, 4.0]
+    codecs: [h264, hevc]
+  carousel:
+    min: 2
+    max: 5
+    mixed_media: false
+
+publish:
+  flow: single_shot
+  poll:
+    field: status
+    terminal: [succeeded, failed]
+    interval_s: 10
+    timeout_s: 900
+  variants: [pin]
+  supports_edit: true
+  supports_delete: true
+  requires_target: true
+  target_kind: board
+
+limits:
+  rate:
+    requests_per_window: 1000
+    window_seconds: 3600
+
+conversations:
+  comments: true
+  dm: false
+  mentions: false
+  can_delete_comments: true
+  private_reply:
+    enabled: false
+
+cost:
+  model: free
+
+options:
+  link:
+    required: false
+  alt_text:
+    required: false
+  board_section_id:
+    required: false
+
+notes:
+  - Every pin requires a board_id, so board lists are synced per account at connection time and refreshed on demand.
+  - Video pins are a three step asynchronous flow, register media then poll until processed then create the pin, which is why the poll spec exists even though the image flow is single shot.
+  - Trial access is heavily rate limited until the app is upgraded to standard access.
